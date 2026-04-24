@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusObra {
+  ORCAMENTO
+  APROVADA
+  EM_ANDAMENTO
+  PAUSADA
+  CONCLUIDA
+}
+
+model Obra {
+  id            String          @id @default(cuid())
+  nome          String
+  cliente       String
+  endereco      String
+  status        StatusObra      @default(ORCAMENTO)
+  prazo         DateTime
+  descricao     String
+  checklistItens ChecklistItem[]
+}
+
+model ChecklistItem {
+  id        String   @id @default(cuid())
+  titulo    String
+  concluido Boolean  @default(false)
+  obraId    String
+  obra      Obra     @relation(fields: [obraId], references: [id], onDelete: Cascade)
+}
